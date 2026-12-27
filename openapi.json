@@ -1,0 +1,795 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Cedar Vale Lending Lab",
+    "version": "1.0.0",
+    "description": "Fictional test data only. Amounts use whole AUD. Monetary fields ending in _cents use cents. One session per scenario. No clock control. Use the expired profile on creation for the 14-day boundary. Local preview uses cv-preview in place of the HTTPS-only session cookie."
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Check database readiness and API version",
+        "responses": {
+          "200": {
+            "description": "Practice response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, inaccessible record, conflict, expiry, capacity or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "operationId": "listProducts",
+        "summary": "Browse the practice product catalogue",
+        "responses": {
+          "200": {
+            "description": "Practice response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Products"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, inaccessible record, conflict, expiry, capacity or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/quotes": {
+      "post": {
+        "operationId": "issueQuote",
+        "summary": "Create a practice quote using only a fixed profile",
+        "responses": {
+          "201": {
+            "description": "Practice response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "Issued on first use. Absolute lifetime 30 minutes. Secure and HTTP-only on HTTPS.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, inaccessible record, conflict, expiry, capacity or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/quotes/{id}": {
+      "get": {
+        "operationId": "readQuote",
+        "summary": "Read the current revision and decision",
+        "responses": {
+          "200": {
+            "description": "Practice response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, inaccessible record, conflict, expiry, capacity or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^Q-[A-F0-9]{12}$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "OwnerSession": []
+          }
+        ]
+      }
+    },
+    "/api/v1/quotes/{id}/schedule": {
+      "get": {
+        "operationId": "readSchedule",
+        "summary": "Read the repayment schedule in cents",
+        "responses": {
+          "200": {
+            "description": "Practice response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Schedule"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, inaccessible record, conflict, expiry, capacity or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^Q-[A-F0-9]{12}$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "OwnerSession": []
+          }
+        ]
+      }
+    },
+    "/api/v1/quotes/{id}/apply": {
+      "post": {
+        "operationId": "applyForDecision",
+        "summary": "Submit or replay a decision with the same request key and original revision",
+        "responses": {
+          "201": {
+            "description": "Practice response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Practice response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, inaccessible record, conflict, expiry, capacity or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Application"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^Q-[A-F0-9]{12}$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "OwnerSession": []
+          }
+        ]
+      }
+    },
+    "/api/v1/quotes/{id}/revise": {
+      "post": {
+        "operationId": "reviseQuote",
+        "summary": "Replace the terms on an unsubmitted quote with an active profile",
+        "responses": {
+          "200": {
+            "description": "Practice response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, inaccessible record, conflict, expiry, capacity or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Revise"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^Q-[A-F0-9]{12}$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "OwnerSession": []
+          }
+        ]
+      }
+    },
+    "/api/v1/quotes/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawApplication",
+        "summary": "Withdraw a conditional or referred application",
+        "responses": {
+          "200": {
+            "description": "Practice response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, inaccessible record, conflict, expiry, capacity or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Withdrawal"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^Q-[A-F0-9]{12}$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "OwnerSession": []
+          }
+        ]
+      }
+    },
+    "/api/v1/preferences": {
+      "post": {
+        "operationId": "confirmPreferences",
+        "summary": "Check a delivery preference without storing it",
+        "responses": {
+          "200": {
+            "description": "Practice response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["received", "format"],
+                  "properties": {
+                    "received": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "format": {
+                      "type": "string",
+                      "enum": ["digital", "print"]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, inaccessible record, conflict, expiry, capacity or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["format"],
+                "properties": {
+                  "format": {
+                    "type": "string",
+                    "enum": ["digital", "print"]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/verification": {
+      "post": {
+        "operationId": "checkIncome",
+        "summary": "Match the exact training envelope and verify the fixed salaried profile",
+        "responses": {
+          "200": {
+            "description": "Practice response",
+            "content": {
+              "application/soap+xml": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "<s:Envelope xmlns:s=\"http://www.w3.org/2003/05/soap-envelope\"><s:Body><IncomeResult xmlns=\"urn:cedar:training\"><Status>Verified</Status></IncomeResult></s:Body></s:Envelope>"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid request, inaccessible record, conflict, expiry, capacity or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/soap+xml": {
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "<s:Envelope xmlns:s=\"http://www.w3.org/2003/05/soap-envelope\"><s:Body><CheckIncome xmlns=\"urn:cedar:training\"><Profile>salaried</Profile></CheckIncome></s:Body></s:Envelope>"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "QuoteInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["profile", "amount", "months", "purpose", "disclosure"],
+        "properties": {
+          "profile": {
+            "type": "string",
+            "enum": ["salaried", "self-employed", "limited", "review", "expired"]
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 50000,
+            "multipleOf": 100
+          },
+          "months": {
+            "type": "integer",
+            "enum": [12, 24, 36, 48, 60]
+          },
+          "purpose": {
+            "type": "string",
+            "enum": ["renovation", "vehicle", "study", "travel"]
+          },
+          "disclosure": {
+            "type": "boolean",
+            "enum": [true]
+          }
+        }
+      },
+      "Application": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["revision", "accept", "consent", "request_id"],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 102
+          },
+          "accept": {
+            "type": "boolean",
+            "enum": [true]
+          },
+          "consent": {
+            "type": "boolean",
+            "enum": [true]
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{4,48}$"
+          }
+        }
+      },
+      "Revise": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["revision", "details"],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 102
+          },
+          "details": {
+            "$ref": "#/components/schemas/QuoteInput"
+          }
+        }
+      },
+      "Withdrawal": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["revision", "confirm"],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 102
+          },
+          "confirm": {
+            "type": "boolean",
+            "enum": [true]
+          }
+        }
+      },
+      "Quote": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "revision",
+          "training",
+          "state",
+          "purpose",
+          "currency",
+          "amount",
+          "months",
+          "rate_bps",
+          "regular_cents",
+          "last_cents",
+          "fee_cents",
+          "interest_cents",
+          "repayable_cents",
+          "issued",
+          "expires"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^Q-[A-F0-9]{12}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 102
+          },
+          "training": {
+            "type": "boolean",
+            "enum": [true]
+          },
+          "state": {
+            "type": "string",
+            "enum": ["quoted", "conditional", "declined", "review", "expired", "withdrawn"]
+          },
+          "purpose": {
+            "type": "string",
+            "enum": ["renovation", "vehicle", "study", "travel"]
+          },
+          "currency": {
+            "type": "string",
+            "enum": ["AUD"]
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 50000,
+            "multipleOf": 100
+          },
+          "months": {
+            "type": "integer",
+            "enum": [12, 24, 36, 48, 60]
+          },
+          "rate_bps": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "regular_cents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "last_cents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fee_cents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "interest_cents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "repayable_cents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "issued": {
+            "type": "string",
+            "format": "date"
+          },
+          "expires": {
+            "type": "string",
+            "format": "date"
+          },
+          "application": {
+            "type": "string",
+            "pattern": "^A-[A-F0-9]{12}$"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "Schedule": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "revision", "rows"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^Q-[A-F0-9]{12}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 102
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sequence",
+                "payment_cents",
+                "principal_cents",
+                "interest_cents",
+                "balance_cents"
+              ],
+              "properties": {
+                "sequence": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "payment_cents": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "principal_cents": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "interest_cents": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "balance_cents": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "Products": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["count", "products"],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code", "name", "available"],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": ["renovation", "vehicle", "study", "travel"]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "available": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ready", "training", "version"],
+        "properties": {
+          "ready": {
+            "type": "boolean",
+            "enum": [true]
+          },
+          "training": {
+            "type": "boolean",
+            "enum": [true]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "current": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 102
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "OwnerSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-cedar"
+      }
+    }
+  }
+}

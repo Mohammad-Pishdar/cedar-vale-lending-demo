@@ -1,10 +1,8 @@
 'use strict';
 // Original, deterministic training rules. This module has no I/O or persistent storage.
-function createLendingLab() {
-  const quotes = new Map();
-  const decisions = new Map();
+function createLendingLab({ quotes = new Map(), decisions = new Map(), day: initialDay = 0 } = {}) {
   const base = '/training/quotes';
-  let day = 0;
+  let day = initialDay;
   const date = n => new Date(Date.UTC(2028, 4, 1 + n)).toISOString().slice(0, 10);
   const id = prefix =>
     prefix +

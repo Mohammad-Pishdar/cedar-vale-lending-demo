@@ -147,6 +147,19 @@
     }
     const { status, data } = response;
     if (status >= 400) {
+      if (data.error === 'training_profile')
+        return problem(
+          'Choose a training budget from the list above. Use the sample values for living costs and repayments.',
+          'income'
+        );
+      if (data.error === 'capacity')
+        return problem(
+          'This practice session has reached eight quotes. Wait for the 30-minute session to end before requesting another.'
+        );
+      if (status === 429)
+        return problem('The practice service is busy. Wait a minute before trying again.');
+      if (status === 404)
+        return problem('This practice session has ended. Start again for a new quote.');
       if (data.field && Object.hasOwn(errors, data.field))
         return problem(errors[data.field], data.field);
       if (status === 410)
@@ -330,7 +343,7 @@
       employment: 'employee',
       amount: '12000',
       months: '24',
-      purpose: 'renovation',
+      purpose: $('purpose').dataset.product || 'renovation',
       income: '5600',
       living: '2450',
       commitments: '350',

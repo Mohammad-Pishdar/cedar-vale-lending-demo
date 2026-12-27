@@ -1,0 +1,140 @@
+<nav aria-label="Lending services" class="services">
+  <button type="button" aria-controls="application" aria-current="page">Application</button>
+  <button type="button" aria-controls="products">Loan products</button>
+  <button type="button" aria-controls="broker">Broker desk</button>
+  <button type="button" aria-controls="tools">Repayment tools</button>
+</nav>
+<section id="products" class="service" hidden aria-labelledby="productHeading">
+  <h1 id="productHeading" tabindex="-1">Loan products</h1>
+  <div class="discovery">
+    <div class="workspace">
+      <div class="section-head">
+        <h2>Find a personal loan</h2>
+        <span class="chip">Fixed rate · 6.00% p.a.</span>
+      </div>
+      <p class="sub">
+        Browse the current practice catalogue and choose a purpose for your application.
+      </p>
+      <label for="search">Search loan products</label>
+      <div class="product-search">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search" /></svg>
+        <input
+          id="search"
+          type="search"
+          placeholder="Try vehicle or study"
+          autocomplete="off"
+          maxlength="40"
+        />
+      </div>
+      <p role="status" id="count"></p>
+      <div id="catalogue"></div>
+      <p role="status" id="selection"></p>
+    </div>
+    <aside class="product">
+      <img class="drive" src="./coast.jpg" loading="lazy" alt="" width="1536" height="1024" />
+      <div class="spec">
+        <p class="overline">Vehicle finance</p>
+        <h2>Plan your next drive</h2>
+        <p>Choose a vehicle loan to practise comparing repayments over one to five years.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+<section id="broker" class="service" hidden aria-labelledby="brokerHeading">
+  <h1 id="brokerHeading" tabindex="-1">Broker desk</h1>
+  <div class="workspace">
+    <div class="section-head">
+      <h2>Review queue</h2>
+      <span class="chip">Two practice files</span>
+    </div>
+    <p class="sub">These fixed training records are separate from your current application.</p>
+    <table class="files">
+      <caption class="sr">Practice applications awaiting broker review</caption>
+      <thead>
+        <tr>
+          <th scope="col">Application</th>
+          <th scope="col">Evidence due</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Study loan</th>
+          <td>Identity</td>
+          <td>
+            <button class="secondary" type="button" data-evidence="Confirm enrolment and identity">
+              View file
+            </button>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Vehicle finance</th>
+          <td>Income</td>
+          <td>
+            <button class="secondary" type="button" data-evidence="Request two recent payslips">
+              View file
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <dialog aria-labelledby="fileTitle" id="file">
+      <h2 id="fileTitle"></h2>
+      <p id="instruction"></p>
+      <div class="actions">
+        <button class="primary" type="button" id="dismiss">Close file</button>
+      </div>
+    </dialog>
+  </div>
+</section>
+<section id="tools" class="service" hidden aria-labelledby="toolsHeading">
+  <h1 id="toolsHeading" tabindex="-1">Repayment tools</h1>
+  <div class="tool-grid">
+    <div class="workspace">
+      <h2>Repayment estimate</h2>
+      <p class="sub">
+        Compare regular payments at a fixed 6.00% p.a. The $99 fee is paid separately.
+      </p>
+      <cedar-calculator></cedar-calculator>
+    </div>
+    <div class="workspace">
+      <h2>Income evidence</h2>
+      <p class="sub">
+        Check the sample salaried profile with the verification service. No documents are needed.
+      </p>
+      <iframe title="Income verification" id="incomeFrame"></iframe>
+    </div>
+  </div>
+</section>
+<template id="calculator">
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./services.css" />
+  <form id="estimate" autocomplete="off">
+    <div class="fields two">
+      <div>
+        <label for="principal">Amount to estimate</label>
+        <input
+          required
+          type="number"
+          id="principal"
+          min="2000"
+          max="50000"
+          step="100"
+          value="12000"
+        />
+      </div>
+      <div>
+        <label for="term">Estimate term</label>
+        <select id="term" required>
+          <option value="12">12 months</option>
+          <option value="24" selected>24 months</option>
+          <option value="36">36 months</option>
+          <option value="48">48 months</option>
+          <option value="60">60 months</option>
+        </select>
+      </div>
+    </div>
+    <button class="primary" type="submit">Calculate payment</button>
+    <p role="status" class="estimate" id="estimateResult"></p>
+  </form>
+</template>

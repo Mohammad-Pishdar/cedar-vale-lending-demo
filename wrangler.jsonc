@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "cedar-vale-lending-lab",
+  "main": "service/worker.mjs",
+  "compatibility_date": "2026-04-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api", "/api/*"],
+  },
+  "build": { "command": "node scripts/build.mjs" },
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "ratelimits": [
+    { "name": "LAB_LIMIT", "namespace_id": "1047", "simple": { "limit": 180, "period": 60 } },
+  ],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "cedar-vale-practice", "migrations_dir": "migrations" },
+  ],
+}
