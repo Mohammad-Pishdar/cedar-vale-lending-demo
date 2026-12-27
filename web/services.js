@@ -12,8 +12,14 @@
     const selected = button.getAttribute('aria-controls');
     $('restart').classList.toggle('inactive', selected !== 'application');
     if (selected === 'products') void load();
-    if (selected === 'tools' && !$('incomeFrame').hasAttribute('src'))
-      $('incomeFrame').src = './income-check';
+    // Appending an empty iframe creates an untitled about:blank accessibility tree.
+    if (selected === 'tools' && !$('incomeFrame')) {
+      const frame = document.createElement('iframe');
+      frame.id = 'incomeFrame';
+      frame.title = 'Income verification';
+      frame.src = './income-check';
+      $('incomePanel').append(frame);
+    }
     $(selected).querySelector('h1').focus({ preventScroll: true });
   }
   for (const tab of nav) tab.addEventListener('click', () => show(tab));

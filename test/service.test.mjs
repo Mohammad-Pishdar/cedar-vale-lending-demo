@@ -63,6 +63,9 @@ test('connected build has a closed asset list and the browser model is absent', 
   assert.match(files.get('index.html'), /Connected simulation/);
   assert.match(files.get('index.html'), /connect-src 'self'/);
   assert.equal(files.has('local-api.cjs'), false);
+  assert.doesNotMatch(files.get('index.html'), /<iframe\b/i);
+  assert.match(files.get('income-check.html'), /<html lang="en-AU">/);
+  assert.match(files.get('income-check.html'), /<title>Income verification/);
 });
 test('quote, amortisation and independent read-back omit applicant data', async t => {
   const { send, DB } = fixture(t);
